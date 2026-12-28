@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 RAW = Path('data/raw')
@@ -13,11 +14,10 @@ PEAK_HOURS = {12, 13, 14, 19, 20, 21}
 
 def reasons(orders):
     """One reason per order. The first problem in this order counts: restaurant, distance, delivery time."""
-    reason = pd.Series('', index=orders.index)
-    reason[orders['minutes'].isna()] = 'no_delivery_time'
-    reason[~((orders['distance_km'] > 0) & (orders['distance_km'] <= MAX_KM))] = 'bad_distance'
-    reason[orders['usual_prep_min'].isna()] = 'unknown_restaurant'
-    return reason
+    problems = [orders['usual_prep_min'].isna(), ~orders['distance_km'].between(0, MAX_KM, inclusive='right'),
+                orders['minutes'].isna()]
+    return pd.Series(np.select(problems, ['unknown_restaurant', 'bad_distance', 'no_delivery_time'], default=''),
+                     index=orders.index)
 
 
 def build(orders, restaurants):

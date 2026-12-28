@@ -1,4 +1,4 @@
-"""One test for each point that code can check, on 8 orders worked out by hand."""
+"""One test for each point that code can check, on 9 orders worked out by hand."""
 from pathlib import Path
 
 import pandas as pd
@@ -16,7 +16,8 @@ def test_ac1_a_repeat_is_kept_once_and_counted():
 
 def test_ac2_bad_orders_are_set_aside_with_a_reason():
     assert REJECTED.set_index('order_id')['reason'].to_dict() == {
-        'F3': 'unknown_restaurant', 'F4': 'bad_distance', 'F5': 'bad_distance', 'F6': 'no_delivery_time'}
+        'F3': 'unknown_restaurant', 'F4': 'bad_distance', 'F5': 'bad_distance', 'F6': 'no_delivery_time',
+        'F8': 'unknown_restaurant'}       # three problems: the first one counts
     assert set(CLEAN['order_id']) == {'F1', 'F2', 'F7'}
 
 
@@ -26,4 +27,4 @@ def test_ac3_new_columns():
 
 
 def test_ac4_the_counts_add_up():
-    assert COUNTS['orders_read'] == COUNTS['repeats_removed'] + COUNTS['rejected'] + COUNTS['kept'] == 8
+    assert COUNTS['orders_read'] == COUNTS['repeats_removed'] + COUNTS['rejected'] + COUNTS['kept'] == 9
